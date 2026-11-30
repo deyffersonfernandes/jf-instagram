@@ -81,3 +81,8 @@ Carrossel de competência (mo36, **categoria competência**, não alcance): ensi
 - Perfil do Instagram será reestruturado (bio e foto, tirar o tom azulado) para o novo foco em marketing e vendas.
 - Destaques vão receber prints de resultados de clientes (o sócio Deyvisson envia).
 - Lançamento em janeiro/fevereiro de 2027, com promessa ligada ao planejamento de 2027.
+
+## Cabeçalho com foto e verificado (decisão do José, 30/11/2026)
+- Foto: `assets/avatar.jpg` (foto real, camiseta verde-oliva), enquadramento mais afastado: rosto um pouco acima do meio do círculo, aparecendo ombros, cadeira e estante. Não usar recorte colado no rosto.
+- Selo de verificado: na linha do nome, centralizado na altura das letras do "José Fernandes" e um pouco maior que elas (passa igual acima e abaixo). Nunca apoiado na linha de baixo do texto.
+- Card de tweet já pronto: ao ajustar, mexer só na foto e no selo. Tamanho da frase, posições e formato (1080x1350) ficam como estão.

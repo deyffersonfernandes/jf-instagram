@@ -268,9 +268,12 @@ def selo(dr, cx, cy, r1=19, r2=15):
     pts = [(cx + math.cos(i * math.pi / 8) * (r2 if i % 2 else r1), cy + math.sin(i * math.pi / 8) * (r2 if i % 2 else r1))
            for i in range(16)]
     dr.polygon(pts, fill=(29, 155, 240))
-    k = r1 / 19
-    dr.line([(cx - 8 * k, cy + 1 * k), (cx - 2 * k, cy + 7 * k), (cx + 9 * k, cy - 6 * k)], fill="white",
-            width=max(2, round(4 * k)), joint="curve")
+    k = r1 / 22
+    pts = [(cx - 9 * k, cy + 1 * k), (cx - 2 * k, cy + 8 * k), (cx + 10 * k, cy - 7 * k)]
+    w = max(2, round(4.5 * k))
+    dr.line(pts, fill="white", width=w, joint="curve")
+    for px, py in (pts[0], pts[2]):
+        dr.ellipse([px - w / 2, py - w / 2, px + w / 2, py + w / 2], fill="white")
 
 
 def layout(linha1, linha2, asp, S=2):
@@ -304,7 +307,11 @@ def layout(linha1, linha2, asp, S=2):
     fn = fonte("Montserrat.ttf", 46 * S, 700)
     dr.text((nx * S, (y + 20) * S), "José Fernandes", font=fn, fill=(15, 20, 25))
     nw = dr.textlength("José Fernandes", font=fn) / S
-    selo(dr, (nx + nw + 30) * S, (y + 20 + 29) * S, 19 * S, 15 * S)
+    # selo no meio da altura das letras do nome, um pouco maior que elas (aprovado pelo José em 30/11/2026)
+    _, ct, _, cb = fn.getbbox("H")
+    cap = (cb - ct) / S
+    R = cap * 0.64
+    selo(dr, (nx + nw + cap * 0.56 + R) * S, (y + 20 + (ct + cb) / 2 / S - cap * 0.04) * S, R * S, R * 0.83 * S)
     dr.text((nx * S, (y + 76) * S), "@josefernandesmarketing", font=fonte("Montserrat.ttf", 34 * S, 400), fill=(83, 100, 113))
     y += HEAD + g1
     f = fonte("InstrumentSans.ttf", size * S, 700)
