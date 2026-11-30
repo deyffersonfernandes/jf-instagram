@@ -24,3 +24,4 @@ reel1111-12-frase-que-voce-pausar 2026-11-27
 frase1117-14 2026-11-28
 reel1111-05-justo-que-muito-custe 2026-11-28
 frase1117-13 2026-11-29
+frase1117-06 2026-11-30
