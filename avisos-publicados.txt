@@ -29,3 +29,4 @@ frase1117-11 2026-12-01
 car1201-4-empresas 2026-12-01
 frase1117-10 2026-12-02
 car1202-hack-conteudos-validados 2026-12-02
+frase1117-16 2026-12-03
