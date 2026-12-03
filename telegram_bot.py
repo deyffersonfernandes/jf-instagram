@@ -11,7 +11,8 @@ Mensagens recebidas (CIFRADAS com telegram/chave_publica.pem, porque o repositó
   Para abrir: python3 cripto.py abrir <arquivo> <saida> <chave privada>.
 
 Mensagens para enviar:
-  outbox/<qualquer>.json -> {"texto": "...", "imagens": ["outbox/a.png", ...]}
+  outbox/<qualquer>.json -> {"texto": "...", "imagens": ["outbox/a.png", ...], "enviar_em": "2026-12-03T18:10:00-03:00"}
+  ("enviar_em" é opcional: lembrete que só sai a partir desse horário)
   (as imagens são caminhos no próprio repositório e são apagadas depois do envio)
 
 Só aceita mensagens do chat do José (status.json -> telegram_chat ou TELEGRAM_CHAT_ID).
@@ -233,7 +234,7 @@ def escutar(minutos=55):
     while time.time() < fim:
         # respostas do CMO
         git("pull", "-q", "--rebase", "--autostash", "origin", "main", check=False)
-        if any(OUTBOX.glob("*.json")):
+        if prontas():
             enviar()
             salvar_e_subir("Telegram: respostas do CMO enviadas")
             aguardando_ate = 0
@@ -272,10 +273,34 @@ def escutar(minutos=55):
                 pass
 
 
+def na_hora(msg):
+    """Lembrete com "enviar_em" (ISO com fuso, ex.: 2026-12-03T18:10:00-03:00) só sai a partir desse horário."""
+    quando = msg.get("enviar_em")
+    if not quando:
+        return True
+    try:
+        return datetime.now(timezone.utc) >= datetime.fromisoformat(quando)
+    except Exception:
+        return True
+
+
+def prontas():
+    if not OUTBOX.exists():
+        return []
+    saida = []
+    for arq in sorted(OUTBOX.glob("*.json")):
+        try:
+            if na_hora(json.loads(arq.read_text())):
+                saida.append(arq)
+        except Exception:
+            saida.append(arq)
+    return saida
+
+
 def enviar():
     if not TOKEN or not CHAT or not OUTBOX.exists():
         return
-    for arq in sorted(OUTBOX.glob("*.json")):
+    for arq in prontas():
         try:
             msg = json.loads(arq.read_text())
         except Exception:
