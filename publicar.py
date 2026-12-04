@@ -95,9 +95,13 @@ def telegram(texto):
         return False
 
 
-def aviso_publicado(titulo, link):
-    return (f"✅ Post publicado no Instagram\n\n{titulo}\n\n"
-            f"🎵 Coloque a música: abra o post → ⋯ → Editar → Adicionar música\n{link}")
+def aviso_publicado(titulo, link, musica=""):
+    musica = (musica or "").strip()
+    if musica:
+        trecho = f"🎵 Música deste post: {musica}\nAbra o post → ⋯ → Editar → Adicionar música\n"
+    else:
+        trecho = "🎵 Coloque a música: abra o post → ⋯ → Editar → Adicionar música\n"
+    return f"✅ Post publicado no Instagram\n\n{titulo}\n\n{trecho}{link}"
 
 
 class ErroMeta(Exception):
@@ -373,7 +377,7 @@ def processar():
                                  "permalink": link, "publicado_em": agora().isoformat()})
         shutil.rmtree(pj.parent)
         print(f"[{pid}] publicado: {link or media_id}")
-        telegram(aviso_publicado(post.get("titulo", ""), link))
+        telegram(aviso_publicado(post.get("titulo", ""), link, post.get("musica", "")))
         sincronizar_repo(f"Publicado: {post.get('titulo', pid)[:60]}")
 
     return houve_erro, proximo

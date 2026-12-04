@@ -263,7 +263,8 @@ def montar(pasta, baixados):
             formato = "imagem"
         post = {"id": pid, "titulo": c.get("titulo", ""), "formato": formato,
                 "publicar_em": quando.isoformat(), "legenda": c.get("legenda", ""),
-                "arquivos": nomes, "assinatura": assinatura(c)}
+                "arquivos": nomes, "assinatura": assinatura(c),
+                "musica": (c.get("musica") or "").strip()}
         (destino / "post.json").write_text(json.dumps(post, ensure_ascii=False, indent=2) + "\n")
         montados.append(pid)
     print(json.dumps({"montados": montados}, ensure_ascii=False))
