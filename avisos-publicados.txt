@@ -33,3 +33,4 @@ frase1117-16 2026-12-03
 car1203-paciente-diz-quer-dizer 2026-12-03
 frase1117-17 2026-12-04
 car1204-4-parcerias-2027 2026-12-04
+frase1117-18 2026-12-05
