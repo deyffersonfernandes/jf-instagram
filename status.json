@@ -1,9 +1,6 @@
 {
-  "token_ok": true,
-  "conta": "josefernandesmarketing",
-  "ig_user_id": "17841403880854172",
-  "checagem_duplicados": "ok (3 posts lidos)",
-  "telegram": "conectado",
-  "verificado_em": "2026-11-17T21:25:35.658513+00:00",
-  "telegram_chat": "978937291"
+  "token_ok": false,
+  "erro": "GET me: HTTP 400 - API access blocked.",
+  "telegram_chat": "978937291",
+  "verificado_em": "2026-12-08T16:43:10.931190+00:00"
 }
