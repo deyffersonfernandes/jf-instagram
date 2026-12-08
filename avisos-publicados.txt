@@ -40,3 +40,4 @@ car1206-ninguem-te-conta 2026-12-06
 frase1203-dicionario-nutricionista 2026-12-07
 car1207-antes-de-planejar-2027 2026-12-07
 frase1117-02 2026-12-08
+car1208-converso-com-nutris 2026-12-08
