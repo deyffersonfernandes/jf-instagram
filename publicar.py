@@ -258,8 +258,13 @@ def registrar_status(**dados):
 def conferir_conta():
     """Confere o token e descobre o ID da conta quando IG_USER_ID não foi informado."""
     global IG_USER_ID
-    eu = graph("GET", "me", {"fields": "user_id,username"})
-    if not IG_USER_ID:
+    if IG_USER_ID:
+        # Funciona nos dois tipos de token: login do Instagram (graph.instagram.com)
+        # e token do Facebook / usuário do sistema (graph.facebook.com), em que
+        # "me" é o usuário do sistema e não a conta do Instagram.
+        eu = graph("GET", IG_USER_ID, {"fields": "id,username"})
+    else:
+        eu = graph("GET", "me", {"fields": "user_id,username"})
         IG_USER_ID = str(eu.get("user_id") or eu.get("id"))
     print(f"Conta conectada: @{eu.get('username', '?')} (id {IG_USER_ID})")
     try:
