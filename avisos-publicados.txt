@@ -47,3 +47,4 @@ frase1203-nome-vira-solucao 2026-12-11
 car1211-30-ganchos-virais 2026-12-11
 frase1203-ninguem-sabe 2026-12-12
 car1212-5-ajustes-perfil 2026-12-12
+frase1204-empresario-nao-celebridade 2026-12-13
