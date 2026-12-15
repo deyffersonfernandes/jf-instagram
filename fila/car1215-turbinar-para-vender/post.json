@@ -13,5 +13,7 @@
     "06.jpg"
   ],
   "assinatura": "909de61e2e43",
-  "musica": ""
+  "musica": "",
+  "tentativas": 1,
+  "ultimo_erro": "POST 17841403880854172/media: HTTP 400 - User access is restricted"
 }
