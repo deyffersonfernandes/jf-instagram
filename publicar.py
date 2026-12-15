@@ -86,8 +86,16 @@ def telegram(texto):
             TELEGRAM_CHAT_ID = str(chats[-1])
         dados = urllib.parse.urlencode({"chat_id": TELEGRAM_CHAT_ID, "text": texto,
                                         "disable_web_page_preview": "false"}).encode()
-        with urllib.request.urlopen(urllib.request.Request(f"{base}/sendMessage", data=dados), timeout=30):
-            pass
+        for tentativa in range(4):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(f"{base}/sendMessage", data=dados), timeout=30):
+                    pass
+                break
+            except (urllib.error.URLError, ConnectionError, TimeoutError):
+                if tentativa == 3:
+                    raise
+                time.sleep(3 * (tentativa + 1))
+        time.sleep(1)  # mantém a ordem das mensagens
         return True
     except Exception as e:
         TELEGRAM_ERRO = str(e).replace(TELEGRAM_TOKEN, "***") if TELEGRAM_TOKEN else str(e)
@@ -113,8 +121,8 @@ def aviso_publicado(titulo, musica="", hora=""):
     return f"{cab}\n\n{titulo}\n\n{fim}"
 
 
-def avisar_publicado(titulo, musica="", hora=""):
-    telegram(aviso_publicado(titulo, musica, hora))
+def avisar_publicado(titulo, musica="", hora="", prefixo=""):
+    telegram(prefixo + aviso_publicado(titulo, musica, hora))
     if (musica or "").strip():
         telegram(musica.strip())
 
@@ -425,8 +433,8 @@ def main():
         if not ex.get("titulo"):
             ult = sorted(PUBLICADOS.glob("*.json"), key=lambda f: f.stat().st_mtime)
             ex = json.loads(ult[-1].read_text()) if ult else {"titulo": "Exemplo de post", "permalink": ""}
-        telegram("🧪 SIMULAÇÃO (nada foi publicado agora)")
-        avisar_publicado(ex.get("titulo", ""), ex.get("musica", ""), hora_brasilia(ex.get("publicar_em", "")))
+        avisar_publicado(ex.get("titulo", ""), ex.get("musica", ""), hora_brasilia(ex.get("publicar_em", "")),
+                         prefixo="🧪 SIMULAÇÃO (nada foi publicado agora)\n\n")
         teste.unlink()
 
     if not FILA.exists():
