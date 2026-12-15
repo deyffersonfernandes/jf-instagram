@@ -383,6 +383,9 @@ def processar():
         shutil.rmtree(pj.parent)
         print(f"[{pid}] publicado: {link or media_id}")
         telegram(aviso_publicado(post.get("titulo", ""), link, post.get("musica", "")))
+        if (post.get("legenda") or "").strip():
+            # legenda sozinha, logo em seguida, para copiar e colar no Instagram
+            telegram(post["legenda"])
         sincronizar_repo(f"Publicado: {post.get('titulo', pid)[:60]}")
 
     return houve_erro, proximo
@@ -402,9 +405,18 @@ def main():
     teste = FILA / "teste_aviso.txt"
     if teste.exists():
         # simulação pedida: manda o aviso de exemplo e apaga o pedido
-        ult = sorted(PUBLICADOS.glob("*.json"), key=lambda f: f.stat().st_mtime)
-        ex = json.loads(ult[-1].read_text()) if ult else {"titulo": "Exemplo de post", "permalink": ""}
-        telegram("🧪 SIMULAÇÃO (nada foi publicado agora)\n\n" + aviso_publicado(ex.get("titulo", ""), ex.get("permalink", "")))
+        # se o arquivo trouxer um post em JSON (titulo, musica, legenda), simula com ele
+        try:
+            ex = json.loads(teste.read_text() or "{}")
+        except Exception:
+            ex = {}
+        if not ex.get("titulo"):
+            ult = sorted(PUBLICADOS.glob("*.json"), key=lambda f: f.stat().st_mtime)
+            ex = json.loads(ult[-1].read_text()) if ult else {"titulo": "Exemplo de post", "permalink": ""}
+        telegram("🧪 SIMULAÇÃO (nada foi publicado agora)\n\n"
+                 + aviso_publicado(ex.get("titulo", ""), ex.get("permalink", ""), ex.get("musica", "")))
+        if (ex.get("legenda") or "").strip():
+            telegram(ex["legenda"])
         teste.unlink()
 
     if not FILA.exists():

@@ -51,7 +51,8 @@ def horario(c):
 
 def assinatura(c):
     base = json.dumps([c.get("legenda", ""), c.get("data"), c.get("hora"),
-                       [a.get("id") for a in c.get("arquivos") or []]], ensure_ascii=False)
+                       [a.get("id") for a in c.get("arquivos") or []],
+                       (c.get("musica") or "").strip()], ensure_ascii=False)
     return hashlib.sha1(base.encode()).hexdigest()[:12]
 
 
