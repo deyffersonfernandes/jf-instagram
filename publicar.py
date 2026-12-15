@@ -117,7 +117,7 @@ def aviso_publicado(titulo, musica="", hora=""):
     if (musica or "").strip():
         fim = "🎵 Adicione a música abaixo no post 👇"
     else:
-        fim = "🎵 Adicione a música no post."
+        fim = "🎵 Adicione uma música no post."
     return f"{cab}\n\n{titulo}\n\n{fim}"
 
 
