@@ -95,13 +95,28 @@ def telegram(texto):
         return False
 
 
-def aviso_publicado(titulo, link, musica=""):
-    musica = (musica or "").strip()
-    if musica:
-        trecho = f"🎵 Música deste post: {musica}\nAbra o post → ⋯ → Editar → Adicionar música\n"
+def hora_brasilia(iso):
+    try:
+        t = dt.datetime.fromisoformat(iso).astimezone(dt.timezone(dt.timedelta(hours=-3)))
+        return f"{t.hour}h{t.minute:02d}"
+    except Exception:
+        return ""
+
+
+def aviso_publicado(titulo, musica="", hora=""):
+    """Primeira mensagem do aviso. A música vai sozinha na mensagem seguinte, para copiar."""
+    cab = f"✅ Post das {hora} publicado no Instagram" if hora else "✅ Post publicado no Instagram"
+    if (musica or "").strip():
+        fim = "🎵 Adicione a música abaixo no post 👇"
     else:
-        trecho = "🎵 Coloque a música: abra o post → ⋯ → Editar → Adicionar música\n"
-    return f"✅ Post publicado no Instagram\n\n{titulo}\n\n{trecho}{link}"
+        fim = "🎵 Adicione a música no post."
+    return f"{cab}\n\n{titulo}\n\n{fim}"
+
+
+def avisar_publicado(titulo, musica="", hora=""):
+    telegram(aviso_publicado(titulo, musica, hora))
+    if (musica or "").strip():
+        telegram(musica.strip())
 
 
 class ErroMeta(Exception):
@@ -382,10 +397,7 @@ def processar():
                                  "permalink": link, "publicado_em": agora().isoformat()})
         shutil.rmtree(pj.parent)
         print(f"[{pid}] publicado: {link or media_id}")
-        telegram(aviso_publicado(post.get("titulo", ""), link, post.get("musica", "")))
-        if (post.get("legenda") or "").strip():
-            # legenda sozinha, logo em seguida, para copiar e colar no Instagram
-            telegram(post["legenda"])
+        avisar_publicado(post.get("titulo", ""), post.get("musica", ""), hora_brasilia(post.get("publicar_em", "")))
         sincronizar_repo(f"Publicado: {post.get('titulo', pid)[:60]}")
 
     return houve_erro, proximo
@@ -413,10 +425,8 @@ def main():
         if not ex.get("titulo"):
             ult = sorted(PUBLICADOS.glob("*.json"), key=lambda f: f.stat().st_mtime)
             ex = json.loads(ult[-1].read_text()) if ult else {"titulo": "Exemplo de post", "permalink": ""}
-        telegram("🧪 SIMULAÇÃO (nada foi publicado agora)\n\n"
-                 + aviso_publicado(ex.get("titulo", ""), ex.get("permalink", ""), ex.get("musica", "")))
-        if (ex.get("legenda") or "").strip():
-            telegram(ex["legenda"])
+        telegram("🧪 SIMULAÇÃO (nada foi publicado agora)")
+        avisar_publicado(ex.get("titulo", ""), ex.get("musica", ""), hora_brasilia(ex.get("publicar_em", "")))
         teste.unlink()
 
     if not FILA.exists():
