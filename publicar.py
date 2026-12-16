@@ -127,6 +127,49 @@ def avisar_publicado(titulo, musica="", hora="", prefixo=""):
         telegram(musica.strip())
 
 
+def explicar_erro(msg):
+    """Resumo em português simples do erro, para o aviso do Telegram."""
+    m = (msg or "").lower()
+    regras = [
+        ("user access is restricted",
+         "A Meta bloqueou a publicação pela conta. Abra o Instagram em Configurações → Status da conta e veja se há aviso ou restrição temporária."),
+        ("restricted", "A Meta limitou alguma ação da conta. Confira Configurações → Status da conta no Instagram."),
+        ("session has expired", "A chave de acesso da Meta venceu. É preciso gerar um token novo."),
+        ("error validating access token", "A chave de acesso da Meta não vale mais. É preciso gerar um token novo."),
+        ("invalid oauth", "A chave de acesso da Meta não vale mais. É preciso gerar um token novo."),
+        ("permission", "O app que publica perdeu alguma permissão na conta. É preciso reconectar."),
+        ("rate limit", "A Meta limitou o número de publicações por enquanto. Ela libera sozinha depois de um tempo."),
+        ("application request limit", "A Meta limitou o número de chamadas por enquanto. Ela libera sozinha depois de um tempo."),
+        ("aspect ratio", "O tamanho/proporção da imagem ou vídeo não foi aceito pelo Instagram."),
+        ("media type", "O formato do arquivo não foi aceito pelo Instagram."),
+        ("could not be fetched", "O Instagram não conseguiu baixar o arquivo do post."),
+        ("demorou demais", "O Instagram demorou demais para processar o arquivo."),
+        ("status error", "O Instagram recusou o arquivo ao processar."),
+        ("post sem arquivo", "O post está sem imagem ou vídeo na Central."),
+        ("legenda com", "A legenda passou do limite de 2.200 caracteres."),
+        ("carrossel precisa", "O carrossel precisa ter de 2 a 10 lâminas."),
+        ("horário passou", "O post ficou parado na fila e o horário passou do limite (6 h)."),
+        ("timed out", "A conexão com a Meta caiu no meio da publicação."),
+        ("http 5", "Instabilidade nos servidores da Meta."),
+    ]
+    for chave, texto in regras:
+        if chave in m:
+            return texto
+    return "Erro não identificado. Vale conferir o post na Central e o app do Instagram."
+
+
+def avisar_erro(post, msg, tentativa=None, desistiu=False):
+    titulo = post.get("titulo", "") or post.get("id", "")
+    hora = hora_brasilia(post.get("publicar_em", ""))
+    linhas = [f"❌ O conteúdo NÃO foi publicado" + (f" ({hora})" if hora else ""), "", titulo, "",
+              f"Resumo: {explicar_erro(msg)}", "", f"Erro: {msg}"]
+    if desistiu:
+        linhas += ["", "Não vou tentar de novo. Publique pelo app ou reagende na Central."]
+    elif tentativa:
+        linhas += ["", f"Tentativa {tentativa} de {MAX_TENTATIVAS}. Vou tentar de novo na próxima rodada."]
+    telegram("\n".join(linhas))
+
+
 class ErroMeta(Exception):
     pass
 
@@ -365,7 +408,7 @@ def processar():
 
         atraso_h = (agora() - quando).total_seconds() / 3600
         if atraso_h > MAX_ATRASO_HORAS:
-            telegram(f"⚠️ Não publiquei (horário passou há {atraso_h:.1f} h): {post.get('titulo', '')}")
+            avisar_erro(post, f"não publicado: horário passou há {atraso_h:.1f} h", desistiu=True)
             salvar(ERROS, pid, {"id": pid, "titulo": post.get("titulo", ""),
                                 "erro": f"não publicado: horário passou há {atraso_h:.1f} h",
                                 "em": agora().isoformat()})
@@ -392,11 +435,12 @@ def processar():
             print(f"[{pid}] ERRO (tentativa {post['tentativas']}): {msg}")
             houve_erro = True
             if post["tentativas"] >= MAX_TENTATIVAS:
-                telegram(f"⚠️ Não consegui publicar: {post.get('titulo', '')}\n\nMotivo: {msg}")
+                avisar_erro(post, msg, desistiu=True)
                 salvar(ERROS, pid, {"id": pid, "titulo": post.get("titulo", ""), "erro": msg,
                                     "tentativas": post["tentativas"], "em": agora().isoformat()})
                 shutil.rmtree(pj.parent)
             else:
+                avisar_erro(post, msg, tentativa=post["tentativas"])
                 post["ultimo_erro"] = msg
                 pj.write_text(json.dumps(post, ensure_ascii=False, indent=2) + "\n")
             continue
@@ -420,6 +464,17 @@ def main():
         conferir_conta()
     except ErroMeta as e:
         print(f"Token recusado pela Meta: {e}")
+        antigo = {}
+        try:
+            antigo = json.loads((RAIZ / "status.json").read_text())
+        except Exception:
+            pass
+        # avisa uma vez quando o problema aparece (ou muda), sem repetir a cada 10 minutos
+        if antigo.get("token_ok", True) or antigo.get("erro") != str(e):
+            pendentes = len(list(FILA.glob("*/post.json"))) if FILA.exists() else 0
+            telegram("❌ A publicação automática PAROU: a Meta recusou o acesso.\n\n"
+                     f"Resumo: {explicar_erro(str(e))}\n\nErro: {e}\n\n"
+                     f"Posts na fila esperando: {pendentes}. Nada sai pela Central até isso ser resolvido.")
         registrar_status(token_ok=False, erro=str(e))
         return 1
     teste = FILA / "teste_aviso.txt"
